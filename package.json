@@ -1,0 +1,14 @@
+{
+  "name": "whatsapp-codigo",
+  "version": "1.0.0",
+  "description": "Clon de WhatsApp que usa codigos unicos en vez de numeros de telefono",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "bcryptjs": "^2.4.3"
+  }
+}
