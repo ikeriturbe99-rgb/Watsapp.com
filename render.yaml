@@ -1,0 +1,17 @@
+# Configuración para desplegar en Render (hosting gratuito)
+# Crea una cuenta gratis en https://render.com, conecta tu GitHub y haz clic en "New + Web Service".
+# Elige este repositorio; Render detectará este archivo y lo desplegará solo.
+
+services:
+  - type: web
+    name: whatsapp-codigo
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NO_OPEN
+        value: "1"
