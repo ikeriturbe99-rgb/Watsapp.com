@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>WhatsAppCódigo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--green:#00a884;--green-dark:#008069;--panel:#202c33;--out:#d9fdd3;--in:#fff;--text:#111b21;--sub:#8696a0;--border:#e9edef}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:#0b141a}
+.hidden{display:none!important}.screen{position:fixed;inset:0}
+/* AUTH */
+.auth-screen{background:linear-gradient(180deg,#00a884 0%,#00a884 42%,#d9d9d9 42%,#d9d9d9 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:#fff;border-radius:16px;width:100%;max-width:430px;padding:30px 26px;box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:center}
+.badge{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:34px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,168,132,.4);margin-bottom:8px}
+h1{font-size:26px}h1 span{color:var(--green-dark)}
+.auth-tag{color:#667781;font-size:14px;margin:8px 0 18px;line-height:1.5}
+.tabs{display:flex;background:#f0f2f5;border-radius:30px;padding:4px;margin-bottom:18px}
+.tab{flex:1;border:0;background:transparent;padding:10px;border-radius:26px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer}
+.tab.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.auth-form{text-align:left}
+.field{margin-bottom:13px}.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:500}
+.field input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;outline:none}
+.field input:focus{border-color:var(--green)}
+.btn{width:100%;padding:13px;border:0;border-radius:10px;background:var(--green-dark);color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px}
+.btn:hover{filter:brightness(1.08)}.btn.sec{background:#fff;color:var(--green-dark);border:1.5px solid var(--green-dark)}.btn.plain{background:none;color:var(--sub)}
+.auth-error{margin-top:14px;background:#fdecea;color:#d93025;padding:10px;border-radius:8px;font-size:13px;text-align:center}
+.welcome-screen{background:linear-gradient(180deg,#00a884 0%,#00a884 35%,#d9d9d9 35%,#d9d9d9 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.welcome-card{background:#fff;border-radius:16px;width:100%;max-width:430px;padding:32px 26px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.welcome-card h2{margin:6px 0 10px}.welcome-text{color:#667781;font-size:15px;line-height:1.6;margin-bottom:16px}
+.code-box{font-family:Menlo,Consolas,monospace;font-size:28px;letter-spacing:2px;font-weight:700;color:var(--green-dark);background:#e7f9f3;border:2px dashed var(--green);border-radius:12px;padding:20px;margin-bottom:12px;word-break:break-all}
+/* APP */
+.app-screen{display:flex}
+.sidebar{width:340px;min-width:280px;background:#fff;display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.sidebar-header{background:var(--panel);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.me-info{flex:1;min-width:0}.me-info strong{display:block;font-size:15px}.me-code{font-size:11px;color:#b1b8bf;font-family:Menlo,monospace}
+.header-actions{display:flex;gap:4px}
+.icon-btn{background:transparent;border:0;color:#aebac1;font-size:18px;cursor:pointer;padding:6px;border-radius:50%}
+.icon-btn:hover{background:rgba(255,255,255,.1)}
+.sidebar-search{padding:8px;background:#f0f2f5}
+.sidebar-search input,.user-search input{width:100%;padding:10px 14px;border:1px solid #e9edef;border-radius:8px;font-size:14px;outline:none;background:#fff}
+.add-bar{padding:8px;background:#f0f2f5}
+.btn-add{width:100%;padding:10px;border:0;border-radius:8px;background:var(--green-dark);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.sidebar-tabs{display:flex;background:#fff;border-bottom:1px solid var(--border)}
+.stab{flex:1;padding:10px;border:0;background:none;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;border-bottom:3px solid transparent}
+.stab.active{color:var(--green-dark);border-bottom-color:var(--green-dark)}
+.tab-pane{flex:1;overflow-y:auto;display:none}.tab-pane.active{display:block}
+.chat-list{list-style:none}
+.chat-list li{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:1px solid #f0f2f5}
+.chat-list li:hover,.chat-list li.selected{background:#f0f2f5}
+.av{width:46px;height:46px;border-radius:50%;color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.av .dot{position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#25d366;border:2px solid #fff}
+.li-main{flex:1;min-width:0}
+.li-name{font-weight:600;font-size:15px;display:flex;justify-content:space-between}
+.li-name .time{font-size:11px;color:var(--sub);font-weight:400}
+.li-sub{font-size:12px;color:var(--sub);font-family:Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty-hint{text-align:center;color:var(--sub);font-size:14px;padding:30px 20px;line-height:1.6}
+.chat-panel{flex:1;display:flex;flex-direction:column;background:#efeae2;min-width:0}
+.chat-header{background:#f0f2f5;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #d1d7db}
+.chat-header-info strong{display:block;font-size:16px}.chat-header-info span{font-size:12px;color:var(--sub)}
+.chat-bg{flex:1;overflow-y:auto;display:flex;flex-direction:column;background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.04) 1px,transparent 0);background-size:22px 22px}
+.chat-empty{margin:auto;text-align:center;color:#41525d}.chat-empty-icon{font-size:60px;margin-bottom:12px;opacity:.6}
+.messages{padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+.msg{max-width:65%;display:flex;flex-direction:column;padding:6px 8px 4px 10px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.13);word-break:break-word}
+.msg.out{align-self:flex-end;background:var(--out);border-top-right-radius:2px}
+.msg.in{align-self:flex-start;background:var(--in);border-top-left-radius:2px}
+.msg .text{font-size:14.5px;line-height:1.4;white-space:pre-wrap}
+.msg .meta{align-self:flex-end;display:flex;gap:3px;font-size:11px;color:var(--sub);margin-top:2px}
+.msg.out .meta{color:rgba(0,128,105,.7)}.msg .ticks{color:#53bdeb;font-size:11px}
+.msg.in .author{font-size:12px;font-weight:700;margin-bottom:2px}
+.date-sep{align-self:center;background:#fff;color:var(--sub);font-size:12px;padding:4px 12px;border-radius:8px;margin:8px 0}
+.typing{align-self:flex-start;background:var(--in);padding:10px 14px;border-radius:8px;font-size:13px;color:var(--sub)}
+.chat-inputbar{background:#f0f2f5;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.chat-inputbar input{flex:1;padding:12px 16px;border:0;border-radius:26px;font-size:15px;outline:none}
+.send-btn{width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer}
+.send-btn.primary{background:var(--green-dark);color:#fff;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(17,27,33,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-card{background:#fff;border-radius:14px;padding:26px;width:100%;max-width:400px;text-align:center}
+.modal-card h3{margin-bottom:8px}.modal-card p{color:var(--sub);font-size:14px;margin-bottom:16px;line-height:1.5}
+.modal-card code{background:#f0f2f5;padding:2px 6px;border-radius:4px;font-size:13px}
+.modal-card .code-box{font-size:24px;padding:16px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;z-index:60;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+@media(max-width:720px){.sidebar{width:100%}.chat-panel{position:fixed;inset:0;z-index:5;display:none}.chat-panel.show{display:flex}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="screen-auth" class="screen auth-screen">
+  <div class="auth-card">
+    <div class="badge">💬</div>
+    <h1>WhatsApp<span>Código</span></h1>
+    <p class="auth-tag">Mensajería <strong>sin números de teléfono</strong>.<br/>Te identificas con tu <strong>código de persona</strong>.</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Entrar</button>
+      <button class="tab" data-tab="register">Crear cuenta</button>
+    </div>
+    <form id="form-login" class="auth-form">
+      <div class="field"><label>Nombre o código de persona</label><input id="login-ident" type="text" placeholder="Tu nombre o CODE-XXXX-XXXX" /></div>
+      <div class="field"><label>Contraseña</label><input id="login-pass" type="password" placeholder="••••••••" /></div>
+      <button class="btn">Entrar</button>
+    </form>
+    <form id="form-register" class="auth-form hidden">
+      <div class="field"><label>Nombre de usuario</label><input id="reg-name" type="text" placeholder="Tu nombre" /></div>
+      <div class="field"><label>Contraseña (mínimo 4)</label><input id="reg-pass" type="password" placeholder="••••••" /></div>
+      <button class="btn">Crear cuenta y obtener mi código</button>
+    </form>
+    <div id="auth-error" class="auth-error hidden"></div>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen welcome-screen hidden">
+  <div class="welcome-card">
+    <div class="badge">🎉</div>
+    <h2>¡Tu cuenta está lista!</h2>
+    <p class="welcome-text">Este es tu <strong>código de persona</strong>. Compártelo para que te encuentren.<br><em>Nadie usa números de teléfono aquí.</em></p>
+    <div class="code-box" id="welcome-code">CODE-XXXX-XXXX</div>
+    <button class="btn sec" id="btn-share-welcome">📤 Compartir mi código</button>
+    <button class="btn plain" id="btn-copy-welcome">Copiar</button>
+    <button class="btn" id="btn-start">Empezar a chatear →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="screen-app" class="screen app-screen hidden">
+  <aside class="sidebar">
+    <header class="sidebar-header">
+      <div class="avatar" id="me-avatar">?</div>
+      <div class="me-info"><strong id="me-name">—</strong><div class="me-code" id="me-code">CODE-XXXX-XXXX</div></div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-mycode" title="Mi código">🔑</button>
+        <button class="icon-btn" id="btn-share-header" title="Compartir mi código">📤</button>
+        <button class="icon-btn" id="btn-logout" title="Salir">⏻</button>
+      </div>
+    </header>
+    <div class="sidebar-search"><input id="search-chats" placeholder="Buscar chat…" /></div>
+    <div class="sidebar-tabs">
+      <button class="stab active" data-stab="chats">Chats</button>
+      <button class="stab" data-stab="users">Personas</button>
+    </div>
+    <div class="add-bar"><button class="btn-add" id="btn-open-add">➕ Añadir por código de persona</button></div>
+    <div id="tab-chats" class="tab-pane active"><ul id="chats-list" class="chat-list"></ul>
+      <p class="empty-hint" id="no-chats">Aún no tienes chats.<br>Ve a <b>Personas</b> o pulsa <b>Añadir por código</b>.</p></div>
+    <div id="tab-users" class="tab-pane">
+      <div class="sidebar-search"><input id="search-users" placeholder="Buscar por nombre o código de persona…" /></div>
+      <ul id="users-list" class="chat-list"></ul>
+      <p class="empty-hint" id="no-users">Busca a alguien por nombre o por código de persona.</p>
+    </div>
+  </aside>
+
+  <main class="chat-panel" id="chat-panel">
+    <header class="chat-header">
+      <div class="avatar" id="chat-avatar" style="background:#00a884">?</div>
+      <div class="chat-header-info"><strong id="chat-name">Selecciona un chat</strong><span id="chat-status">…</span></div>
+    </header>
+    <div class="chat-bg">
+      <div class="chat-empty" id="chat-empty"><div class="chat-empty-icon">💬</div><h3>WhatsAppCódigo</h3>
+        <p>Envía y recibe mensajes al instante,<br>sin usar números de teléfono.</p></div>
+      <div id="messages" class="messages hidden"></div>
+    </div>
+    <footer class="chat-inputbar hidden" id="inputbar">
+      <button class="send-btn" id="btn-file">📎</button>
+      <input id="msg-input" placeholder="Escribe un mensaje" />
+      <button class="send-btn primary" id="btn-send">➤</button>
+    </footer>
+  </main>
+</div>
+
+<!-- modal mi código -->
+<div id="modal-code" class="modal hidden">
+  <div class="modal-card">
+    <h3>Mi código de persona</h3>
+    <p>Compártelo para que otros te encuentren, sin usar tu número de teléfono.</p>
+    <div class="code-box" id="modal-code-value">CODE-XXXX-XXXX</div>
+    <button class="btn sec" id="btn-share-modal">📤 Compartir</button>
+    <button class="btn plain" id="btn-copy-modal">Copiar</button>
+    <button class="btn plain" id="btn-close-modal">Cerrar</button>
+  </div>
+</div>
+
+<!-- modal añadir por código -->
+<div id="modal-add" class="modal hidden">
+  <div class="modal-card">
+    <h3>Añadir por código de persona</h3>
+    <p>Escribe el <b>código</b> que te compartió la otra persona.</p>
+    <div class="field"><label>Código de persona</label><input id="add-code-input" placeholder="CODE-XXXX-XXXX" /></div>
+    <button class="btn" id="btn-do-add">Buscar y chatear</button>
+    <button class="btn plain" id="btn-close-add">Cancelar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+"use strict";
+/* WhatsAppCódigo — versión de UN SOLO ARCHIVO (doble clic y se abre en el navegador) */
+const $=s=>document.querySelector(s);
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+
+/* Personas de ejemplo con códigos únicos + respuestas automáticas */
+const DEMO=[
+  {id:'d1',nombre:'Ana',code:'CODE-7F3M-92KQ',color:'#e91e63',bot:['¡Hola! 😄','Me alegra verte aquí','Sí, sin teléfonos 🤙','Perfecto']},
+  {id:'d2',nombre:'Carlos',code:'CODE-5X9N-77TS',color:'#3f51b5',bot:['Hola, ¿cómo estás?','Por aquí, todo bien','Jaja cierto 😅']},
+  {id:'d3',nombre:'Lucía',code:'CODE-8Z2P-15WA',color:'#009688',bot:['Heyyy 👋','Buena idea lo de los códigos','Cuéntame más']},
+  {id:'d4',nombre:'Asistente',code:'CODE-0000-HELP',color:'#ff9800',bot:['Soy el asistente 🤖','Escribe algo y te respondo','Usa ➕ Añadir por código para chatear con un amigo real en otra pestaña','Comparte tu código 📤 para que te encuentren']},
+];
+const users=()=>[...store.get('wc_users',[]),...DEMO];
+function saveUser(u){const list=store.get('wc_users',[]);list.push(u);store.set('wc_users',list)}
+function makeCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c;do{const r=n=>Array.from({length:n},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+    c=`CODE-${r(4)}-${r(4)}`;}while(users().some(u=>u.code===c));return c}
+let me=store.get('wc_me',null);
+let activeChatId=null;let activePartner=null;let typingT=null;let bc=null;
+
+/* ----- utilidades ----- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2600)}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function fmtTime(ts){return new Date(ts).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}
+function fmtDay(ts){const d=new Date(ts);return d.toDateString()===new Date().toDateString()?'Hoy':d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'})}
+function persona(id){return users().find(u=>u.id===id)}
+function share(code){const d={title:'WhatsAppCódigo',text:'Mi código de persona: '+code+' — ¡agrégame sin número de teléfono!'};
+  if(navigator.share)navigator.share(d).catch(()=>copy(code));else copy(code)}
+function copy(code){if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Código copiado ✓'));else toast('Tu código: '+code)}
+function show(s){['screen-auth','screen-welcome','screen-app'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==s))}
+
+/* ----- auth tabs ----- */
+document.querySelectorAll('.tabs .tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));
+  const tab=b.dataset.tab;$('#form-login').classList.toggle('hidden',tab!=='login');$('#form-register').classList.toggle('hidden',tab!=='register');}));
+function authError(m){const e=$('#auth-error');e.textContent=m;e.classList.remove('hidden')}
+
+/* ----- registro / login ----- */
+$('#form-register').addEventListener('submit',e=>{e.preventDefault();
+  const nombre=$('#reg-name').value.trim(),pass=$('#reg-pass').value;
+  if(nombre.length<2)return authError('Escribe un nombre de al menos 2 letras.');
+  if(pass.length<4)return authError('La contraseña debe tener al menos 4 caracteres.');
+  if(users().some(u=>u.nombre&&u.nombre.toLowerCase()===nombre.toLowerCase()))return authError('Ese nombre ya está en uso.');
+  me={id:'u'+Date.now(),nombre,code:makeCode(),pass,color:'#25D366'};
+  saveUser(me);$('#welcome-code').textContent=me.code;show('screen-welcome');
+});
+$('#form-login').addEventListener('submit',e=>{e.preventDefault();
+  const ident=$('#login-ident').value.trim(),pass=$('#login-pass').value;
+  const u=users().find(x=>x.pass&&(x.nombre.toLowerCase()===ident.toLowerCase()||x.code.toLowerCase()===ident.toLowerCase()));
+  if(!u)return authError('No encontramos ese nombre/código.');
+  if(u.pass!==pass)return authError('Contraseña incorrecta.');
+  enter(u);
+});
+$('#btn-share-welcome').addEventListener('click',()=>share($('#welcome-code').textContent));
+$('#btn-copy-welcome').addEventListener('click',()=>copy($('#welcome-code').textContent));
+$('#btn-start').addEventListener('click',()=>enter(me));
+
+/* ----- chats almacenados ----- */
+const chats=()=>store.get('wc_chats_'+me.id,[]);
+function saveChats(c){store.set('wc_chats_'+me.id,c)}
+function chatWith(partnerId){let list=chats();let c=list.find(x=>x.partnerId===partnerId);
+  if(!c){c={id:[me.id,partnerId].sort().join('|'),partnerId,msgs:[]};list.push(c);saveChats(list)}return c}
+
+/* ----- BroadcastChannel: chat en vivo entre pestañas ----- */
+function connectBC(){
+  if(bc)return;
+  bc=new BroadcastChannel('wacodigo');
+  bc.onmessage=e=>{
+    const m=e.data;
+    if(m.type==='mensaje'&&m.to===me.id){
+      const c=chatWith(m.from);
+      c.msgs.push({id:'m'+Date.now()+Math.random(),autor:m.from,txt:m.txt,ts:m.ts||Date.now()});
+      saveChats(chats());renderChats();
+      if(activePartner&&activePartner.id===m.from)renderMessages();
+    }
+    if(m.type==='typing'&&m.to===me.id&&activePartner&&activePartner.id===m.chat)typingUI(true);
+  };
+}
+function typingUI(on){const el=$('#chat-status');if(!activePartner)return;
+  el.textContent=on?'escribiendo…':(activePartner?'En línea':'desconectado')}
+
+/* ----- entrar a la app ----- */
+function enter(u){me=u;localStorage.setItem('wc_me',JSON.stringify(me));
+  $('#me-name').textContent=u.nombre;$('#me-code').textContent=u.code;
+  $('#me-avatar').textContent=u.nombre[0].toUpperCase();$('#me-avatar').style.background=u.color;
+  connectBC();show('screen-app');renderChats();renderUsers();}
+
+/* ----- listas ----- */
+function renderChats(){
+  const list=$('#chats-list');list.innerHTML='';
+  const all=chats();
+  if(!all.length){$('#no-chats').classList.remove('hidden');return}
+  $('#no-chats').classList.add('hidden');
+  all.slice().sort((a,b)=>(b.msgs.length?b.msgs[b.msgs.length-1].ts:0)-(a.msgs.length?a.msgs[a.msgs.length-1].ts:0)).forEach(c=>{
+    const p=persona(c.partnerId);if(!p)return;
+    const last=c.msgs[c.msgs.length-1];
+    const li=document.createElement('li');
+    li.classList.toggle('selected',c.id===activeChatId);
+    li.innerHTML=`<div class="av" style="background:${p.color}">${p.nombre[0]}<span class="dot"></span></div>
+      <div class="li-main"><div class="li-name"><span>${esc(p.nombre)}</span><span class="time">${last?fmtTime(last.ts):''}</span></div>
+      <div class="li-sub">${last?(last.autor===me.id?'Tú: ':'')+esc(last.txt):'Abre para chatear'}</div></div>`;
+    li.onclick=()=>openChat(c);list.appendChild(li);
+  });
+}
+function renderUsers(){
+  const q=$('#search-users').value.trim().toLowerCase();
+  const list=$('#users-list');list.innerHTML='';
+  if(q.length<2){$('#no-users').classList.remove('hidden');$('#no-users').textContent='Busca por nombre o código de persona.';return}
+  const hits=users().filter(u=>u.id!==me.id&&(u.nombre.toLowerCase().includes(q)||u.code.toLowerCase().includes(q)));
+  hits.forEach(u=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<div class="av" style="background:${u.color}">${u.nombre[0]}<span class="dot"></span></div>
+      <div class="li-main"><div class="li-name">${esc(u.nombre)}</div><div class="li-sub">${esc(u.code)}</div></div>`;
+    li.onclick=()=>openChat(chatWith(u.id));list.appendChild(li);
+  });
+  $('#no-users').classList.toggle('hidden',hits.length>0);
+  if(!hits.length)$('#no-users').textContent='No hay resultados.';
+}
+/* ----- abrir chat ----- */
+function openChat(c){activeChatId=c.id;activePartner=persona(c.partnerId);
+  $('#chat-name').textContent=activePartner.nombre;
+  $('#chat-avatar').textContent=activePartner.nombre[0];$('#chat-avatar').style.background=activePartner.color;
+  $('#chat-status').textContent='En línea';
+  $('#chat-empty').classList.add('hidden');$('#messages').classList.remove('hidden');$('#inputbar').classList.remove('hidden');
+  renderMessages();renderChats();$('#msg-input').focus();
+  if(window.innerWidth<=720)$('#chat-panel').classList.add('show');
+}
+function renderMessages(){
+  if(!activeChatId)return;
+  const c=chats().find(x=>x.id===activeChatId);if(!c)return;
+  const box=$('#messages');box.innerHTML='';let lastDay=null;
+  c.msgs.forEach(m=>{
+    const day=fmtDay(m.ts);if(day!==lastDay){const s=document.createElement('div');s.className='date-sep';s.textContent=day;box.appendChild(s);lastDay=day}
+    const mine=m.autor===me.id;
+    const d=document.createElement('div');d.className='msg '+(mine?'out':'in');d.dataset.id=m.id;
+    const p=mine?me:persona(m.autor);
+    d.innerHTML=`${!mine?`<div class="author" style="color:${p.color}">${esc(p.nombre)}</div>`:''}
+      <span class="text">${esc(m.txt)}</span>
+      <div class="meta"><span>${fmtTime(m.ts)}</span>${mine?`<span class="ticks">✓✓</span>`:''}</div>`;
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+/* ----- enviar ----- */
+function send(txt){
+  if(!txt.trim()||!activePartner)return;
+  const c=chatWith(activePartner.id);
+  c.msgs.push({id:'m'+Date.now()+Math.random(),autor:me.id,txt:txt.trim(),ts:Date.now()});
+  saveChats(chats());renderMessages();renderChats();
+  if(bc)bc.postMessage({type:'mensaje',to:activePartner.id,from:me.id,txt:txt.trim(),ts:Date.now()});
+  const bot=DEMO.find(d=>d.id===activePartner.id);
+  if(bot&&bot.bot){setTimeout(()=>{const cc=chatWith(bot.id);
+    cc.msgs.push({id:'m'+Date.now()+Math.random(),autor:bot.id,txt:bot.bot[Math.floor(Math.random()*bot.bot.length)],ts:Date.now()});
+    saveChats(chats());renderChats();if(activeChatId===cc.id)renderMessages()},900+Math.random()*1100)}
+}
+$('#btn-send').addEventListener('click',()=>{const i=$('#msg-input');send(i.value);i.value=''});
+$('#msg-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const i=$('#msg-input');send(i.value);i.value=''}
+  else if(activePartner&&bc)bc.postMessage({type:'typing',to:activePartner.id,chat:activePartner.id})});
+
+/* ----- añadir por código ----- */
+$('#btn-open-add').addEventListener('click',()=>{$('#add-code-input').value='';$('#modal-add').classList.remove('hidden');setTimeout(()=>$('#add-code-input').focus(),50)});
+$('#btn-close-add').addEventListener('click',()=>$('#modal-add').classList.add('hidden'));
+$('#add-code-input').addEventListener('keydown',e=>{if(e.key==='Enter')doAdd()});
+$('#btn-do-add').addEventListener('click',doAdd);
+function doAdd(){
+  const code=$('#add-code-input').value.trim().toUpperCase();if(!code){toast('Escribe un código');return}
+  const u=users().find(x=>x.id!==me.id&&x.code.toUpperCase()===code);
+  if(!u){toast('No existe ninguna persona con ese código');return}
+  $('#modal-add').classList.add('hidden');openChat(chatWith(u.id));
+}
+/* ----- modales mi código ----- */
+function openMyModal(){$('#modal-code-value').textContent=me?me.code:'';$('#modal-code').classList.remove('hidden')}
+$('#btn-mycode').addEventListener('click',openMyModal);
+$('#btn-share-header').addEventListener('click',()=>share(me?me.code:''));
+$('#btn-close-modal').addEventListener('click',()=>$('#modal-code').classList.add('hidden'));
+$('#btn-copy-modal').addEventListener('click',()=>copy($('#modal-code-value').textContent));
+$('#btn-share-modal').addEventListener('click',()=>share($('#modal-code-value').textContent));
+
+/* ----- sidebar ----- */
+document.querySelectorAll('.stab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.stab').forEach(x=>x.classList.toggle('active',x===b));
+  const t=b.dataset.stab;$('#tab-chats').classList.toggle('active',t==='chats');$('#tab-users').classList.toggle('active',t==='users');
+  if(t==='users')renderUsers();}));
+$('#search-users').addEventListener('input',renderUsers);
+$('#search-chats').addEventListener('input',()=>{const q=$('#search-chats').value.toLowerCase();
+  document.querySelectorAll('#chats-list li').forEach(li=>li.style.display=li.textContent.toLowerCase().includes(q)?'':'none')});
+
+/* ----- salir ----- */
+$('#btn-logout').addEventListener('click',()=>{me=null;activeChatId=null;activePartner=null;localStorage.removeItem('wc_me');show('screen-auth')});
+
+/* ----- inicio ----- */
+const saved=store.get('wc_me',null);
+if(saved)enter(saved);else show('screen-auth');
+</script>
+</body>
+</html>
